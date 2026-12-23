@@ -1,3 +1,6 @@
+## 1.9.5
+* fix: a tag with several values keeps their order in asf files (wma, wmv). Before, the first value could move to the end on every save
+
 ## 1.9.4
 * feat: prebuilt binary for linux arm64
 

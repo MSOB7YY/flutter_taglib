@@ -388,6 +388,33 @@ void main() {
       }
     });
 
+    test('Tags with several values keep their order over saves', () {
+      const cases = [
+        ['B', 'A'],
+        ['D', 'A', 'C', 'B'],
+      ];
+      const extensions = ['mp3', 'flac', 'ogg', 'opus', 'wma'];
+      for (final extension in extensions) {
+        for (final values in cases) {
+          final path = '${tempDir.path}/values_order_${values.length}.$extension';
+          File('test/assets/01 TempleOS Hymn Risen (Remix).$extension').copySync(path);
+
+          final file = TagLibFile.open(path)!;
+          expect(file.setProperties({...file.properties, 'ARTISTS': values}), isEmpty, reason: extension);
+          expect(file.save(), isTrue, reason: extension);
+          file.close();
+
+          for (int saves = 1; saves <= 3; saves++) {
+            final reason = '$extension after $saves saves';
+            final savedFile = TagLibFile.open(path)!;
+            expect(savedFile.properties['ARTISTS'], values, reason: reason);
+            expect(savedFile.save(), isTrue, reason: reason);
+            savedFile.close();
+          }
+        }
+      }
+    });
+
     test('A back cover alone is never the cover', () {
       final coverBytes = File('test/assets/cover.jpg').readAsBytesSync();
       final otherBytes = Uint8List.fromList([...coverBytes, 0]);
